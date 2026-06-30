@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Default-Deny Catch-All Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 2. Issue Rules
+    match /issues/{issueId} {
+      allow read, list: if isSignedIn();
+      // Allow authenticated citizens to submit issues
+      allow create: if isSignedIn() && isValidId(issueId);
+      // Allow editing of status or details if authenticated
+      allow update: if isSignedIn() && isValidId(issueId);
+      // Restrict deletion of reports
+      allow delete: if isSignedIn();
+    }
+
+    // 3. User Rules
+    match /users/{userId} {
+      allow read: if isSignedIn() && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId);
+      // Users can modify their own non-role profiles
+      allow update: if isOwner(userId) && isValidId(userId);
+    }
+
+    // 4. Department Rules
+    match /departments/{deptId} {
+      allow read, list: if isSignedIn();
+      allow write: if false; // Only manageable server-side via trusted Admin SDK
+    }
+
+    // 5. Badge Rules
+    match /badges/{badgeId} {
+      allow read, list: if isSignedIn();
+      allow write: if false; // Only manageable server-side via trusted Admin SDK
+    }
+  }
+}

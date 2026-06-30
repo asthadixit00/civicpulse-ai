@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "Issue": {
+      "title": "Issue",
+      "description": "Civic issues reported by citizens, classified by AI",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Short title or category of the issue"
+        },
+        "description": {
+          "type": "string",
+          "description": "Citizen-reported or AI-summarized description"
+        },
+        "category": {
+          "type": "string",
+          "description": "Main category of the civic issue"
+        },
+        "subCategory": {
+          "type": "string",
+          "description": "Secondary specific subcategory of the issue"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Submitted", "Acknowledged", "In Progress", "Resolved", "Rejected", "Duplicate"],
+          "description": "Workflow state of the reported issue"
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Decimal latitude coordinates"
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Decimal longitude coordinates"
+        },
+        "location": {
+          "type": "object",
+          "description": "Firestore GeoPoint location field containing latitude and longitude"
+        },
+        "address": {
+          "type": "string",
+          "description": "Street address or reverse-geocoded description of coordinates"
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL link to the uploaded incident photo"
+        },
+        "reportedBy": {
+          "type": "object",
+          "description": "Citizen profile map information of who reported the issue"
+        },
+        "reportedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the report was submitted"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"],
+          "description": "Computed priority of the issue"
+        },
+        "aiAnalysis": {
+          "type": "object",
+          "description": "A map field containing the detailed multimodal AI classification, severity scoring, routing, and prediction results"
+        },
+        "duplicateOf": {
+          "type": "string",
+          "description": "Document ID of the original issue if this is classified as a duplicate"
+        },
+        "embeddingVector": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "A 768-dimensional float embedding vector of the issue description used for semantic duplicate detection"
+        }
+      },
+      "required": ["title", "description", "category", "latitude", "longitude", "status", "location"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Citizen and municipal employee profile documents",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique firebase authenticated user ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the user"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Avatar image identifier or URL"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Citizen", "Department", "Admin"],
+          "description": "Role determining administrative permissions"
+        },
+        "points": {
+          "type": "number",
+          "description": "Gamification reward points earned by reporting/validating issues"
+        },
+        "badges": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Earned badge identifiers or names"
+        }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Municipal departments managing and resolving civic issues",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifier key matching the assigned department"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full official name of the municipal department"
+        },
+        "activeIssues": {
+          "type": "number",
+          "description": "Total count of open or pending issues"
+        },
+        "resolvedIssues": {
+          "type": "number",
+          "description": "Total count of resolved/closed issues"
+        },
+        "avgResolutionDays": {
+          "type": "number",
+          "description": "Historical average resolution duration in days"
+        },
+        "satisfactionRate": {
+          "type": "number",
+          "description": "Citizen satisfaction rate from 0 to 100"
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "Badge": {
+      "title": "Badge",
+      "description": "Gamified achievement badge definition",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Unique descriptive title of the badge"
+        },
+        "description": {
+          "type": "string",
+          "description": "Action/criteria description required to unlock the badge"
+        },
+        "icon": {
+          "type": "string",
+          "description": "Visual indicator name matching Lucide icon names"
+        },
+        "pointsRequired": {
+          "type": "number",
+          "description": "Earned point threshold required to unlock"
+        }
+      },
+      "required": ["name", "description", "icon", "pointsRequired"]
+    }
+  },
+  "firestore": {
+    "issues/{issueId}": {
+      "schema": "Issue",
+      "description": "All citizen-submitted civic issues"
+    },
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles database"
+    },
+    "departments/{deptId}": {
+      "schema": "Department",
+      "description": "Information and metrics regarding individual municipal departments"
+    },
+    "badges/{badgeId}": {
+      "schema": "Badge",
+      "description": "Available rewards and community milestones"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "CivicPulse AI",
+  "description": "CivicPulse AI is a hyperlocal civic issue reporting platform that empowers citizens to report community issues and tracks resolution with AI-driven routing and dashboards.",
+  "requestFramePermissions": ["geolocation", "camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
